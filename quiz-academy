@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sei pronta? — Erica Bianchini Academy</title>
+<style>
+body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #F4F4F2; color: #1A1A1A; min-height: 100vh; overflow-x: hidden; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+.prog-wrap { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: rgba(0,95,88,0.15); z-index: 100; }
+.prog-bar { height: 100%; background: #005F58; transition: width 0.5s ease; width: 0%; }
+
+.hdr { padding: 20px 24px 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; border-bottom: 1px solid rgba(0,95,88,0.1); }
+.hdr-name { font-family: Georgia, ‘Times New Roman’, serif; font-size: 15px; font-weight: bold; letter-spacing: 0.18em; text-transform: uppercase; color: #005F58; }
+.hdr-sub { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #999; }
+.hdr-copy { font-size: 10px; color: #bbb; margin-top: 2px; }
+
+.counter { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: #777; margin: 14px 0 0; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #005F58; animation: pulse 1.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.3;transform:scale(0.6)} }
+
+.screen { display: none; max-width: 560px; margin: 0 auto; padding: 36px 24px 80px; }
+.screen.active { display: block; }
+
+.label { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #005F58; display: block; margin-bottom: 20px; }
+.big-title { font-family: Georgia, ‘Times New Roman’, serif; font-size: 38px; font-weight: normal; line-height: 1.1; margin-bottom: 24px; }
+.big-title em { font-style: italic; color: #005F58; }
+.desc { font-size: 15px; line-height: 1.75; color: #555; margin-bottom: 36px; }
+.meta { display: flex; gap: 28px; margin-bottom: 40px; }
+.meta-item { display: flex; flex-direction: column; gap: 4px; }
+.meta-n { font-family: Georgia, serif; font-size: 30px; font-weight: normal; color: #005F58; line-height: 1; }
+.meta-l { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #999; }
+.divider { width: 36px; height: 1px; background: #005F58; opacity: 0.35; margin-bottom: 40px; }
+.creator-note { font-size: 11px; color: #bbb; margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(26,26,26,0.06); }
+
+.btn-start { display: inline-block; font-family: ‘Helvetica Neue’, Arial, sans-serif; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; padding: 18px 40px; border: none; cursor: pointer; background: #005F58; color: #F4F4F2; }
+
+.q-num { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #005F58; display: block; margin-bottom: 8px; }
+.q-hint { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: #bbb; display: block; margin-bottom: 20px; }
+.q-text { font-family: Georgia, ‘Times New Roman’, serif; font-size: 26px; font-weight: normal; line-height: 1.25; margin-bottom: 32px; }
+.options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 36px; }
+.opt { display: flex; align-items: flex-start; gap: 14px; padding: 18px 20px; border: 1px solid rgba(26,26,26,0.12); background: white; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; }
+.opt-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #005F58; transform: scaleY(0); transition: transform 0.3s ease; transform-origin: center; }
+.opt.sel { border-color: #005F58; background: rgba(0,95,88,0.07); }
+.opt.sel .opt-bar { transform: scaleY(1); }
+.opt-box { width: 18px; height: 18px; flex-shrink: 0; border: 1.5px solid rgba(26,26,26,0.2); border-radius: 3px; margin-top: 2px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; font-weight: 700; min-width: 18px; }
+.opt.sel .opt-box { border-color: #005F58; background: #005F58; }
+.opt-txt { font-size: 15px; line-height: 1.5; }
+
+.nav { display: flex; justify-content: space-between; align-items: center; }
+.btn-back { background: none; border: none; cursor: pointer; font-family: ‘Helvetica Neue’, Arial, sans-serif; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: #aaa; padding: 8px 0; }
+.btn-next { background: #1A1A1A; color: #F4F4F2; font-family: ‘Helvetica Neue’, Arial, sans-serif; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; border: none; padding: 16px 32px; cursor: default; opacity: 0.25; transition: opacity 0.3s ease, background 0.3s ease; }
+.btn-next.on { opacity: 1; cursor: pointer; }
+.btn-next.on:hover { background: #005F58; }
+
+.loading { text-align: center; padding: 80px 24px; }
+.spin { width: 56px; height: 56px; margin: 0 auto 28px; animation: rotate 3s linear infinite; }
+@keyframes rotate { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+.loading-txt { font-family: Georgia, serif; font-size: 22px; font-style: italic; }
+
+.badge { display: inline-block; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: #005F58; border: 1px solid #005F58; padding: 6px 16px; margin-bottom: 24px; }
+.res-title { font-family: Georgia, ‘Times New Roman’, serif; font-size: 36px; font-weight: normal; line-height: 1.1; margin-bottom: 24px; }
+.res-title em { font-style: italic; color: #005F58; }
+.res-text { font-size: 15px; line-height: 1.8; color: #444; margin-bottom: 36px; border-left: 2px solid #005F58; padding-left: 18px; }
+.res-cta { display: flex; flex-direction: column; gap: 10px; }
+.res-note { font-size: 12px; color: #aaa; text-align: center; }
+.deco { width:100%; height:1px; background: linear-gradient(to right, #005F58, transparent); opacity:0.2; margin: 36px 0; }
+.btn-wa { display: inline-block; font-family: ‘Helvetica Neue’, Arial, sans-serif; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; padding: 18px 40px; background: #005F58; color: #F4F4F2; text-decoration: none; text-align: center; }
+.btn-ig { display: inline-block; font-family: ‘Helvetica Neue’, Arial, sans-serif; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; padding: 18px 40px; background: transparent; color: #005F58; border: 1px solid #005F58; text-decoration: none; text-align: center; }
+.sig { margin-top: 40px; padding-top: 24px; border-top: 1px solid rgba(26,26,26,0.08); }
+.sig-name { font-family: Georgia, serif; font-size: 32px; font-style: italic; color: #005F58; line-height: 1.1; }
+.sig-role { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #999; margin-top: 6px; }
+.sig-copy { font-size: 10px; color: #ccc; margin-top: 8px; }
+</style>
+
+</head>
+<body>
+
+<div class="prog-wrap"><div class="prog-bar" id="pb"></div></div>
+
+<div class="hdr">
+  <span class="hdr-name">Erica Bianchini</span>
+  <span class="hdr-sub">Academy Trucco Semipermanente &middot; Roma</span>
+  <span class="hdr-copy">&copy; 2026 Erica Bianchini &middot; Tutti i diritti riservati</span>
+</div>
+
+<div class="counter"><div class="dot"></div><span id="cnt">21</span>&nbsp;persone stanno facendo il quiz</div>
+
+<!-- INTRO -->
+
+<div class="screen active" id="s-intro">
+  <br>
+  <span class="label">Un progetto di Erica Bianchini &middot; 2026</span>
+  <h1 class="big-title">Sei pronta per iniziare una carriera nel <em>microblading e trucco semipermanente?</em></h1>
+  <p class="desc">10 domande dirette. Nessuna risposta giusta o sbagliata &mdash; solo la verit&agrave; su dove sei adesso e dove puoi arrivare.</p>
+  <div class="meta">
+    <div class="meta-item"><span class="meta-n">10</span><span class="meta-l">Domande</span></div>
+    <div class="meta-item"><span class="meta-n">3'</span><span class="meta-l">Minuti</span></div>
+    <div class="meta-item"><span class="meta-n">3</span><span class="meta-l">Risultati</span></div>
+  </div>
+  <div class="divider"></div>
+  <button class="btn-start" onclick="goTo('s-q1')">Inizia il quiz</button>
+  <div class="creator-note">Ideato e realizzato da Erica Bianchini &middot; &copy; 2026 &middot; Tutti i diritti riservati. La riproduzione anche parziale &egrave; vietata senza autorizzazione scritta.</div>
+</div>
+
+<!-- DOMANDA 1 -->
+
+<div class="screen" id="s-q1">
+  <span class="q-num">Domanda 1 di 10</span>
+  <span class="q-hint">Puoi selezionare pi&ugrave; risposte</span>
+  <h2 class="q-text">Come ti descriveresti in una parola?</h2>
+  <div class="options">
+    <div class="opt" onclick="toggleOpt(this,1)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Ambiziosa</span></div>
+    <div class="opt" onclick="toggleOpt(this,1)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Creativa</span></div>
+    <div class="opt" onclick="toggleOpt(this,1)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Determinata</span></div>
+    <div class="opt" onclick="toggleOpt(this,1)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Ancora in cerca di me stessa</span></div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="goTo('s-intro')">&#8592; Indietro</button>
+    <button class="btn-next" id="btn-1" onclick="goToNext('s-q2',10,1)">Avanti &#8594;</button>
+  </div>
+</div>
+
+<!-- DOMANDA 2 -->
+
+<div class="screen" id="s-q2">
+  <span class="q-num">Domanda 2 di 10</span>
+  <span class="q-hint">Puoi selezionare pi&ugrave; risposte</span>
+  <h2 class="q-text">Qual &egrave; la cosa che ti fa pi&ugrave; incazzare del tuo lavoro attuale?</h2>
+  <div class="options">
+    <div class="opt" onclick="toggleOpt(this,2)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Non guadagno abbastanza</span></div>
+    <div class="opt" onclick="toggleOpt(this,2)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Non ho libert&agrave; di orari</span></div>
+    <div class="opt" onclick="toggleOpt(this,2)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Faccio qualcosa che non mi appartiene</span></div>
+    <div class="opt" onclick="toggleOpt(this,2)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Non ho un lavoro stabile</span></div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="goTo('s-q1')">&#8592; Indietro</button>
+    <button class="btn-next" id="btn-2" onclick="goToNext('s-q3',20,2)">Avanti &#8594;</button>
+  </div>
+</div>
+
+<!-- DOMANDA 3 -->
+
+<div class="screen" id="s-q3">
+  <span class="q-num">Domanda 3 di 10</span>
+  <span class="q-hint">Puoi selezionare pi&ugrave; risposte</span>
+  <h2 class="q-text">Cosa fai quando una cosa &egrave; difficile?</h2>
+  <div class="options">
+    <div class="opt" onclick="toggleOpt(this,3)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Vado avanti a testa bassa finch&eacute; non ci riesco</span></div>
+    <div class="opt" onclick="toggleOpt(this,3)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Cerco aiuto e continuo</span></div>
+    <div class="opt" onclick="toggleOpt(this,3)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Mi fermo e ci ripenso</span></div>
+    <div class="opt" onclick="toggleOpt(this,3)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Dipende, se mi appassiona non mollo mai</span></div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="goTo('s-q2')">&#8592; Indietro</button>
+    <button class="btn-next" id="btn-3" onclick="goToNext('s-q4',30,3)">Avanti &#8594;</button>
+  </div>
+</div>
+
+<!-- DOMANDA 4 -->
+
+<div class="screen" id="s-q4">
+  <span class="q-num">Domanda 4 di 10</span>
+  <span class="q-hint">Puoi selezionare pi&ugrave; risposte</span>
+  <h2 class="q-text">Hai gi&agrave; sentito parlare di microblading o trucco semipermanente?</h2>
+  <div class="options">
+    <div class="opt" onclick="toggleOpt(this,4)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">S&igrave;, lo conosco bene e mi affascina</span></div>
+    <div class="opt" onclick="toggleOpt(this,4)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Ne ho sentito parlare ma so poco</span></div>
+    <div class="opt" onclick="toggleOpt(this,4)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Ho solo visto qualcosa sui social</span></div>
+    <div class="opt" onclick="toggleOpt(this,4)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">No, sono partita da zero</span></div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="goTo('s-q3')">&#8592; Indietro</button>
+    <button class="btn-next" id="btn-4" onclick="goToNext('s-q5',40,4)">Avanti &#8594;</button>
+  </div>
+</div>
+
+<!-- DOMANDA 5 -->
+
+<div class="screen" id="s-q5">
+  <span class="q-num">Domanda 5 di 10</span>
+  <span class="q-hint">Puoi selezionare pi&ugrave; risposte</span>
+  <h2 class="q-text">Cosa ti attira di pi&ugrave; di questo lavoro?</h2>
+  <div class="options">
+    <div class="opt" onclick="toggleOpt(this,5)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Lavorare in autonomia e gestirmi il tempo</span></div>
+    <div class="opt" onclick="toggleOpt(this,5)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">La parte artistica e creativa</span></div>
+    <div class="opt" onclick="toggleOpt(this,5)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">La possibilit&agrave; di guadagnare bene</span></div>
+    <div class="opt" onclick="toggleOpt(this,5)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Tutte e tre</span></div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="goTo('s-q4')">&#8592; Indietro</button>
+    <button class="btn-next" id="btn-5" onclick="goToNext('s-q6',50,5)">Avanti &#8594;</button>
+  </div>
+</div>
+
+<!-- DOMANDA 6 -->
+
+<div class="screen" id="s-q6">
+  <span class="q-num">Domanda 6 di 10</span>
+  <span class="q-hint">Puoi selezionare pi&ugrave; risposte</span>
+  <h2 class="q-text">Quando immagini la tua vita tra 3 anni, cosa vedi?</h2>
+  <div class="options">
+    <div class="opt" onclick="toggleOpt(this,6)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Uno studio mio, clienti fisse, orari miei</span></div>
+    <div class="opt" onclick="toggleOpt(this,6)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Sto ancora costruendo ma sono sulla strada giusta</span></div>
+    <div class="opt" onclick="toggleOpt(this,6)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Non lo so, faccio fatica a immaginarlo</span></div>
+    <div class="opt" onclick="toggleOpt(this,6)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Qualcosa di completamente diverso da adesso</span></div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="goTo('s-q5')">&#8592; Indietro</button>
+    <button class="btn-next" id="btn-6" onclick="goToNext('s-q7',60,6)">Avanti &#8594;</button>
+  </div>
+</div>
+
+<!-- DOMANDA 7 -->
+
+<div class="screen" id="s-q7">
+  <span class="q-num">Domanda 7 di 10</span>
+  <span class="q-hint">Puoi selezionare pi&ugrave; risposte</span>
+  <h2 class="q-text">Quanto sei disposta ad allenarti prima di toccare una cliente vera?</h2>
+  <div class="options">
+    <div class="opt" onclick="toggleOpt(this,7)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Tutto il tempo che serve, non ho fretta</span></div>
+    <div class="opt" onclick="toggleOpt(this,7)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Qualche mese, poi voglio iniziare</span></div>
+    <div class="opt" onclick="toggleOpt(this,7)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Vorrei iniziare il prima possibile</span></div>
+    <div class="opt" onclick="toggleOpt(this,7)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Non ci avevo ancora pensato</span></div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="goTo('s-q6')">&#8592; Indietro</button>
+    <button class="btn-next" id="btn-7" onclick="goToNext('s-q8',70,7)">Avanti &#8594;</button>
+  </div>
+</div>
+
+<!-- DOMANDA 8 -->
+
+<div class="screen" id="s-q8">
+  <span class="q-num">Domanda 8 di 10</span>
+  <span class="q-hint">Puoi selezionare pi&ugrave; risposte</span>
+  <h2 class="q-text">Hai tempo da dedicare allo studio nelle prossime settimane?</h2>
+  <div class="options">
+    <div class="opt" onclick="toggleOpt(this,8)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">S&igrave;, posso riorganizzarmi</span></div>
+    <div class="opt" onclick="toggleOpt(this,8)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Qualche ora al giorno ce la faccio</span></div>
+    <div class="opt" onclick="toggleOpt(this,8)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Poco, ma sono motivata</span></div>
+    <div class="opt" onclick="toggleOpt(this,8)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Onestamente no, non adesso</span></div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="goTo('s-q7')">&#8592; Indietro</button>
+    <button class="btn-next" id="btn-8" onclick="goToNext('s-q9',80,8)">Avanti &#8594;</button>
+  </div>
+</div>
+
+<!-- DOMANDA 9 -->
+
+<div class="screen" id="s-q9">
+  <span class="q-num">Domanda 9 di 10</span>
+  <span class="q-hint">Puoi selezionare pi&ugrave; risposte</span>
+  <h2 class="q-text">Come vivi l&apos;idea di investire circa 2.000 euro in te stessa?</h2>
+  <div class="options">
+    <div class="opt" onclick="toggleOpt(this,9)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">&Egrave; un investimento, lo sto gi&agrave; valutando seriamente</span></div>
+    <div class="opt" onclick="toggleOpt(this,9)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Mi spaventa ma capisco che serve per fare le cose bene</span></div>
+    <div class="opt" onclick="toggleOpt(this,9)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">&Egrave; tanto, ho bisogno di capire meglio prima</span></div>
+    <div class="opt" onclick="toggleOpt(this,9)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Non sono ancora pronta economicamente</span></div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="goTo('s-q8')">&#8592; Indietro</button>
+    <button class="btn-next" id="btn-9" onclick="goToNext('s-q10',90,9)">Avanti &#8594;</button>
+  </div>
+</div>
+
+<!-- DOMANDA 10 -->
+
+<div class="screen" id="s-q10">
+  <span class="q-num">Domanda 10 di 10</span>
+  <span class="q-hint">Puoi selezionare pi&ugrave; risposte</span>
+  <h2 class="q-text">C&apos;&egrave; qualcosa che ti frena dal fare questo passo?</h2>
+  <div class="options">
+    <div class="opt" onclick="toggleOpt(this,10)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">La paura di non farcela</span></div>
+    <div class="opt" onclick="toggleOpt(this,10)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Il giudizio degli altri</span></div>
+    <div class="opt" onclick="toggleOpt(this,10)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">I soldi</span></div>
+    <div class="opt" onclick="toggleOpt(this,10)"><div class="opt-bar"></div><div class="opt-box"></div><span class="opt-txt">Niente, sono pronta</span></div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="goTo('s-q9')">&#8592; Indietro</button>
+    <button class="btn-next" id="btn-10" onclick="showLoading()">Vedi risultato &#8594;</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+
+<div class="screen" id="s-load">
+  <div class="loading">
+    <svg class="spin" viewBox="0 0 60 60" fill="none">
+      <circle cx="30" cy="30" r="27" stroke="#005F58" stroke-width="2"/>
+      <circle cx="30" cy="30" r="18" stroke="#005F58" stroke-width="2"/>
+      <path d="M30 3 L54.8 17 L54.8 43 L30 57 L5.2 43 L5.2 17 Z" stroke="#005F58" stroke-width="2"/>
+    </svg>
+    <p class="loading-txt">Sto analizzando le tue risposte&hellip;</p>
+  </div>
+</div>
+
+<!-- RISULTATO 1 -->
+
+<div class="screen" id="s-r1">
+  <div class="badge">Il tuo risultato &middot; Erica Bianchini Academy</div>
+  <h2 class="res-title">Sei esattamente<br>la persona con cui<br>voglio <em>lavorare.</em></h2>
+  <p class="res-text">Il quiz ha rivelato che hai la mentalit&agrave; giusta &mdash; sai che questo lavoro richiede tempo, dedizione e stomaco per i momenti difficili, e non ti spaventa. Non stai cercando la scorciatoia, stai cercando la strada vera. Queste sono le allieve che escono dal mio corso e aprono uno studio.</p>
+  <div class="deco"></div>
+  <div class="res-cta">
+    <a class="btn-wa" href="https://wa.me/393315312635?text=Ciao%20Erica%2C%20ho%20fatto%20il%20quiz%20e%20sono%20pronta%20a%20saperne%20di%20pi%C3%B9%20sul%20corso" target="_blank">Scrivimi su WhatsApp &mdash; i posti sono limitati</a>
+  </div>
+  <div class="sig">
+    <div class="sig-name">Erica Bianchini</div>
+    <div class="sig-role">Formatrice Trucco Semipermanente &middot; Roma</div>
+    <div class="sig-copy">&copy; 2026 Erica Bianchini &middot; Tutti i diritti riservati</div>
+  </div>
+</div>
+
+<!-- RISULTATO 2 -->
+
+<div class="screen" id="s-r2">
+  <div class="badge">Il tuo risultato &middot; Erica Bianchini Academy</div>
+  <h2 class="res-title">Ci sei <em>quasi.</em><br>Ma c&apos;&egrave; qualcosa<br>da chiarire.</h2>
+  <p class="res-text">Hai la scintilla, ma c&apos;&egrave; ancora qualcosa che ti trattiene &mdash; forse il timore di non farcela, forse i soldi, forse non riesci ancora a immaginare concretamente come cambierebbe la tua vita. Questi non sono segnali che non fa per te &mdash; sono segnali che hai bisogno di qualcuno che ti risponda in faccia, senza vendertela. Parliamoci: spesso bastano 20 minuti per sbloccare quello che ci vuole mesi a capire da soli.</p>
+  <div class="deco"></div>
+  <div class="res-cta">
+    <a class="btn-wa" href="https://wa.me/393315312635?text=Ciao%20Erica%2C%20ho%20fatto%20il%20quiz%20e%20vorrei%20fare%20una%20chiamata%20con%20te" target="_blank">Prenota una chiamata gratuita</a>
+    <span class="res-note">Non ti vendo niente. Ti aiuto a capire.</span>
+  </div>
+  <div class="sig">
+    <div class="sig-name">Erica Bianchini</div>
+    <div class="sig-role">Formatrice Trucco Semipermanente &middot; Roma</div>
+    <div class="sig-copy">&copy; 2026 Erica Bianchini &middot; Tutti i diritti riservati</div>
+  </div>
+</div>
+
+<!-- RISULTATO 3 -->
+
+<div class="screen" id="s-r3">
+  <div class="badge">Il tuo risultato &middot; Erica Bianchini Academy</div>
+  <h2 class="res-title">Non &egrave;<br>il momento <em>giusto.</em><br>E va bene cos&igrave;.</h2>
+  <p class="res-text">Il quiz ha fatto emergere che adesso non ci sono le condizioni giuste &mdash; e preferisco dirtelo io piuttosto che lasciarti spendere soldi e energie su qualcosa che non pu&ograve; ancora funzionare. Forse la situazione economica non &egrave; stabile, forse il tempo manca davvero, forse la motivazione non &egrave; ancora abbastanza forte da reggere i momenti difficili. Non &egrave; un no per sempre &mdash; &egrave; un &ldquo;non adesso&rdquo;. Torna quando qualcosa cambia.</p>
+  <div class="deco"></div>
+  <div class="res-cta">
+    <a class="btn-ig" href="https://www.instagram.com/ericabianchini.master" target="_blank">Seguimi su Instagram</a>
+    <span class="res-note">Quando sar&agrave; il momento, saprai dove trovarmi.</span>
+  </div>
+  <div class="sig">
+    <div class="sig-name">Erica Bianchini</div>
+    <div class="sig-role">Formatrice Trucco Semipermanente &middot; Roma</div>
+    <div class="sig-copy">&copy; 2026 Erica Bianchini &middot; Tutti i diritti riservati</div>
+  </div>
+</div>
+
+<script type="text/javascript">
+var cnt = Math.floor(Math.random() * 7) + 18;
+document.getElementById('cnt').textContent = cnt;
+setInterval(function() { cnt++; document.getElementById('cnt').textContent = cnt; }, 30000);
+
+var scores = [
+  [3,2,3,1], [2,3,3,1], [3,3,1,2], [3,2,1,1],
+  [3,2,2,3], [3,2,1,1], [3,2,1,1], [3,2,1,0],
+  [3,2,1,0], [2,1,1,3]
+];
+
+var sels = [];
+for (var i = 0; i < 10; i++) sels.push([false,false,false,false]);
+
+function toggleOpt(el, qNum) {
+  el.classList.toggle('sel');
+  var box = el.getElementsByClassName('opt-box')[0];
+  box.innerHTML = el.classList.contains('sel') ? '&#10003;' : '';
+  var opts = el.parentNode.getElementsByClassName('opt');
+  for (var i = 0; i < opts.length; i++) sels[qNum-1][i] = opts[i].classList.contains('sel');
+  var hasAny = false;
+  for (var j = 0; j < sels[qNum-1].length; j++) if (sels[qNum-1][j]) { hasAny = true; break; }
+  var btn = document.getElementById('btn-' + qNum);
+  if (btn) { if (hasAny) btn.classList.add('on'); else btn.classList.remove('on'); }
+}
+
+function goTo(id) {
+  var all = document.getElementsByClassName('screen');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goToNext(toId, progress, qNum) {
+  var hasAny = false;
+  for (var j = 0; j < sels[qNum-1].length; j++) if (sels[qNum-1][j]) { hasAny = true; break; }
+  if (!hasAny) return;
+  document.getElementById('pb').style.width = progress + '%';
+  goTo(toId);
+}
+
+function showLoading() {
+  var hasAny = false;
+  for (var j = 0; j < sels[9].length; j++) if (sels[9][j]) { hasAny = true; break; }
+  if (!hasAny) return;
+  document.getElementById('pb').style.width = '100%';
+  goTo('s-load');
+  setTimeout(function() {
+    var total = 0, maxP = 0;
+    for (var i = 0; i < 10; i++)
+      for (var j = 0; j < scores[i].length; j++) {
+        maxP += scores[i][j];
+        if (sels[i][j]) total += scores[i][j];
+      }
+    var pct = maxP > 0 ? total / maxP : 0;
+    if (pct >= 0.45) goTo('s-r1');
+    else if (pct >= 0.25) goTo('s-r2');
+    else goTo('s-r3');
+  }, 2200);
+}
+</script>
+
+</body>
+</html>
